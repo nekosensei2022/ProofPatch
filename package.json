@@ -1,0 +1,52 @@
+{
+  "name": "proofpatch",
+  "version": "0.1.0",
+  "description": "Deterministic evidence for AI-generated code changes.",
+  "type": "module",
+  "bin": {
+    "proofpatch": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup src/cli.ts --format esm --dts --clean",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm typecheck && pnpm test && pnpm build",
+    "prepublishOnly": "pnpm check"
+  },
+  "keywords": [
+    "ai",
+    "code-review",
+    "ci",
+    "verification",
+    "developer-tools"
+  ],
+  "author": "ProofPatch contributors",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@9.1.1",
+  "dependencies": {
+    "commander": "^14.0.0",
+    "execa": "^9.6.0",
+    "minimatch": "^10.0.3",
+    "picocolors": "^1.1.1",
+    "yaml": "^2.8.1",
+    "zod": "^4.0.17"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.20.4",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}
