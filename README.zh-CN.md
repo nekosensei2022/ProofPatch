@@ -10,7 +10,7 @@ AI 编程 Agent 可以在几秒内生成补丁。ProofPatch 使用仓库自身�
 
 ## 项目状态
 
-ProofPatch 目前处于早期 `v0.1` 阶段，暂时支持包含 `package.json` 的 JavaScript 和 TypeScript 仓库。
+ProofPatch 目前处于早期 `v0.1` 阶段，暂时支持包含 `package.json` 的 JavaScript 和 TypeScript 仓库。首个 npm 版本正在准备中，下面的安装命令将在 `v0.1.0` 发布后可用。
 
 ## 快速开始
 

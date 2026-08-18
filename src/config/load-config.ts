@@ -13,15 +13,19 @@ const customRuleSchema = z.object({
 
 const configSchema = z.object({
   base: z.string().min(1).optional(),
-  checks: z.array(z.string().min(1)).default([
-    "lint",
-    "typecheck",
-    "test",
-    "build",
-  ]),
-  ignorePaths: z.array(z.string().min(1)).default([]),
+  checks: z
+    .array(z.string().min(1))
+    .nullish()
+    .transform((value) => value ?? ["lint", "typecheck", "test", "build"]),
+  ignorePaths: z
+    .array(z.string().min(1))
+    .nullish()
+    .transform((value) => value ?? []),
   maxLogLines: z.number().int().min(10).max(1_000).default(80),
-  rules: z.array(customRuleSchema).default([]),
+  rules: z
+    .array(customRuleSchema)
+    .nullish()
+    .transform((value) => value ?? []),
   timeoutMs: z.number().int().min(1_000).max(3_600_000).default(120_000),
 });
 
@@ -52,9 +56,11 @@ checks:
   - build
 ignorePaths:
   - "**/*.snap"
-rules:
-  # - id: payments
-  #   paths: ["src/payments/**"]
-  #   severity: block
-  #   message: "Payment logic requires a manual review"
+rules: []
+# To add a custom rule, replace the line above with:
+# rules:
+#   - id: payments
+#     paths: ["src/payments/**"]
+#     severity: block
+#     message: "Payment logic requires a manual review"
 `;

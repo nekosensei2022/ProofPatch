@@ -13,7 +13,8 @@ agents, and CI can consume.
 ## Status
 
 ProofPatch is an early `v0.1` project. It currently supports JavaScript and
-TypeScript repositories with a `package.json`.
+TypeScript repositories with a `package.json`. The first npm release is being
+prepared; the install command below becomes available with `v0.1.0`.
 
 ## Quick start
 

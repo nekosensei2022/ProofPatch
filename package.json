@@ -8,6 +8,7 @@
   },
   "files": [
     "dist",
+    "CHANGELOG.md",
     "README.md",
     "README.zh-CN.md",
     "LICENSE"
@@ -19,6 +20,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "check": "pnpm typecheck && pnpm test && pnpm build",
+    "smoke:package": "pnpm build && node scripts/smoke-package.mjs",
+    "release:check": "pnpm check && pnpm smoke:package && npm pack --dry-run --ignore-scripts",
     "prepublishOnly": "pnpm check"
   },
   "keywords": [
@@ -30,6 +33,18 @@
   ],
   "author": "ProofPatch contributors",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nekosensei2022/ProofPatch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nekosensei2022/ProofPatch/issues"
+  },
+  "homepage": "https://github.com/nekosensei2022/ProofPatch#readme",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "engines": {
     "node": ">=20"
   },

@@ -1,5 +1,6 @@
 import pc from "picocolors";
 import type { VerificationReport } from "../types.js";
+import { version } from "../version.js";
 
 function verdictLabel(verdict: VerificationReport["verdict"]): string {
   if (verdict === "PASS") return pc.green(pc.bold(verdict));
@@ -20,7 +21,7 @@ function checkResult(check: VerificationReport["checks"][number]): string {
 
 export function renderConsole(report: VerificationReport): string {
   const lines = [
-    pc.bold("ProofPatch 0.1.0"),
+    pc.bold(`ProofPatch ${version}`),
     "",
     `Changed: ${report.changedFiles.length} file(s) against ${report.base}`,
     `Runner:  ${report.packageManager ?? "unknown"}`,

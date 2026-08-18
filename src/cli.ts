@@ -8,6 +8,7 @@ import { starterConfig } from "./config/load-config.js";
 import { verifyRepository } from "./core/verify.js";
 import { renderConsole } from "./reporters/console.js";
 import { renderMarkdown } from "./reporters/markdown.js";
+import { version } from "./version.js";
 
 const program = new Command();
 
@@ -31,7 +32,7 @@ async function fileExists(path: string): Promise<boolean> {
 program
   .name("proofpatch")
   .description("Generate deterministic evidence for a code change.")
-  .version("0.1.0");
+  .version(version);
 
 program
   .command("init")
