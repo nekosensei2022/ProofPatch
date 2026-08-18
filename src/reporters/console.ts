@@ -7,6 +7,17 @@ function verdictLabel(verdict: VerificationReport["verdict"]): string {
   return pc.red(pc.bold(verdict));
 }
 
+function checkResult(check: VerificationReport["checks"][number]): string {
+  if (check.passed) return `passed in ${check.durationMs}ms`;
+  if (check.failureReason === "timeout") {
+    return `timed out after ${check.durationMs}ms`;
+  }
+  if (check.failureReason === "command-not-found") {
+    return `command not found: ${check.command}`;
+  }
+  return `failed with exit code ${check.exitCode}`;
+}
+
 export function renderConsole(report: VerificationReport): string {
   const lines = [
     pc.bold("ProofPatch 0.1.0"),
@@ -18,9 +29,8 @@ export function renderConsole(report: VerificationReport): string {
 
   for (const check of report.checks) {
     const icon = check.passed ? pc.green("✓") : pc.red("✗");
-    const timeout = check.timedOut ? " (timed out)" : "";
     lines.push(
-      `${icon} ${check.name} via ${check.command} run ${check.script} (${check.durationMs}ms)${timeout}`,
+      `${icon} ${check.name} — ${checkResult(check)} (${check.command} run ${check.script})`,
     );
   }
 

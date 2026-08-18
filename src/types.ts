@@ -1,5 +1,10 @@
 export type Verdict = "PASS" | "WARN" | "BLOCK";
 export type RiskSeverity = "warn" | "block";
+export type CheckFailureReason =
+  | "command-not-found"
+  | "exit-code"
+  | "spawn-error"
+  | "timeout";
 
 export interface ChangedFile {
   path: string;
@@ -17,6 +22,7 @@ export interface CheckDefinition {
 export interface CheckResult extends CheckDefinition {
   durationMs: number;
   exitCode: number;
+  failureReason?: CheckFailureReason;
   output: string;
   passed: boolean;
   timedOut: boolean;

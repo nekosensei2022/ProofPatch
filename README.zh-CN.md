@@ -44,6 +44,8 @@ ProofPatch 会读取 `package.json`，执行项目中已经存在的以下脚本
 - `test`
 - `build`
 
+ProofPatch 会根据 `packageManager` 字段或锁文件识别包管理器。`npm`、`pnpm` 和 `yarn` 已纳入端到端测试；Bun 目前作为实验性执行器提供支持。
+
 它还会标记涉及以下区域的变更：
 
 - 身份认证和权限控制
@@ -56,6 +58,8 @@ ProofPatch 会读取 `package.json`，执行项目中已经存在的以下脚本
 如果检测到疑似凭据，ProofPatch 不会把凭据内容写入报告。
 
 核心验证流程不会调用大语言模型，因此验证结果可以在本地和 CI 环境中重复执行。
+
+如果命令行和配置文件都没有指定 `base`，ProofPatch 会依次查找 `origin/HEAD`、`origin/main`、`origin/master`、本地 `main` 或 `master`，最后回退到 `HEAD`。这个过程不会从网络拉取数据。
 
 ## 配置
 

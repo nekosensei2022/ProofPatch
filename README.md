@@ -48,6 +48,10 @@ ProofPatch reads `package.json` and runs the scripts that are already present:
 - `test`
 - `build`
 
+The package manager is detected from the `packageManager` field or lockfile.
+`npm`, `pnpm`, and `yarn` are covered by end-to-end tests. Bun is detected and
+supported as an experimental runner.
+
 It also flags changes involving authentication, authorization, database
 migrations, dependencies, CI, deployment, infrastructure, containers, and
 possible credentials. ProofPatch never includes a detected credential value in
@@ -55,6 +59,10 @@ its reports.
 
 The core does not call an LLM. A result is intended to be repeatable locally and
 in CI.
+
+When `--base` and `base` are both omitted, ProofPatch looks for `origin/HEAD`,
+`origin/main`, `origin/master`, a local `main` or `master`, and finally falls
+back to `HEAD`. It does not fetch from the network.
 
 ## Configuration
 

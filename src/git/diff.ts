@@ -37,6 +37,47 @@ export async function assertGitRepository(cwd: string): Promise<void> {
   }
 }
 
+async function referenceExists(cwd: string, reference: string): Promise<boolean> {
+  const result = await execa(
+    "git",
+    ["rev-parse", "--verify", "--quiet", `${reference}^{commit}`],
+    { cwd, reject: false },
+  );
+  return result.exitCode === 0;
+}
+
+export async function resolveDefaultBase(cwd: string): Promise<string> {
+  const remoteHead = await execa(
+    "git",
+    ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"],
+    { cwd, reject: false },
+  );
+  if (
+    remoteHead.exitCode === 0 &&
+    remoteHead.stdout &&
+    (await referenceExists(cwd, remoteHead.stdout.trim()))
+  ) {
+    return remoteHead.stdout.trim();
+  }
+
+  for (const reference of ["origin/main", "origin/master"]) {
+    if (await referenceExists(cwd, reference)) return reference;
+  }
+
+  const branch = await execa("git", ["branch", "--show-current"], {
+    cwd,
+    reject: false,
+  });
+  const currentBranch = branch.stdout.trim();
+  for (const reference of ["main", "master"]) {
+    if (reference !== currentBranch && (await referenceExists(cwd, reference))) {
+      return reference;
+    }
+  }
+
+  return "HEAD";
+}
+
 export async function getChangedFiles(
   cwd: string,
   base: string,

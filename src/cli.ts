@@ -2,7 +2,7 @@
 
 import { access, mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { Command } from "commander";
+import { Command, InvalidArgumentError } from "commander";
 import { ZodError } from "zod";
 import { starterConfig } from "./config/load-config.js";
 import { verifyRepository } from "./core/verify.js";
@@ -10,6 +10,14 @@ import { renderConsole } from "./reporters/console.js";
 import { renderMarkdown } from "./reporters/markdown.js";
 
 const program = new Command();
+
+function parseTimeout(value: string): number {
+  const timeout = Number(value);
+  if (!Number.isInteger(timeout) || timeout < 1_000) {
+    throw new InvalidArgumentError("timeout must be an integer of at least 1000ms");
+  }
+  return timeout;
+}
 
 async function fileExists(path: string): Promise<boolean> {
   try {
@@ -42,7 +50,7 @@ program
   .description("Verify the current working tree against a Git base")
   .option("--base <ref>", "Git ref to compare against")
   .option("--output <directory>", "Report output directory", ".proofpatch")
-  .option("--timeout <milliseconds>", "Timeout for each check", Number)
+  .option("--timeout <milliseconds>", "Timeout for each check", parseTimeout)
   .option(
     "--format <format>",
     "Terminal output format: console, markdown, or json",

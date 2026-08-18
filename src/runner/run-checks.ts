@@ -1,5 +1,9 @@
 import { execa } from "execa";
-import type { CheckDefinition, CheckResult } from "../types.js";
+import type {
+  CheckDefinition,
+  CheckFailureReason,
+  CheckResult,
+} from "../types.js";
 
 function trimOutput(output: string, maxLines: number): string {
   const lines = output.trim().split("\n");
@@ -20,23 +24,59 @@ export async function runChecks(
 
   for (const check of checks) {
     const startedAt = Date.now();
-    const result = await execa(check.command, check.args, {
-      cwd,
-      env: { CI: "1", FORCE_COLOR: "0" },
-      reject: false,
-      timeout: timeoutMs,
-    });
-    const output = [result.stdout, result.stderr].filter(Boolean).join("\n");
-    const exitCode = result.exitCode ?? 1;
+    try {
+      const result = await execa(check.command, check.args, {
+        cwd,
+        env: { CI: "1", FORCE_COLOR: "0" },
+        reject: false,
+        timeout: timeoutMs,
+      });
+      const timedOut = result.timedOut;
+      const commandNotFound =
+        !timedOut &&
+        result.exitCode === undefined &&
+        (result.cause as NodeJS.ErrnoException | undefined)?.code === "ENOENT";
+      const exitCode = timedOut
+        ? 124
+        : commandNotFound
+          ? 127
+          : (result.exitCode ?? 1);
+      const failureReason: CheckFailureReason | undefined = timedOut
+        ? "timeout"
+        : commandNotFound
+          ? "command-not-found"
+          : exitCode !== 0
+            ? "exit-code"
+            : undefined;
+      const output = [result.stdout, result.stderr, result.shortMessage]
+        .filter(Boolean)
+        .join("\n");
 
-    results.push({
-      ...check,
-      durationMs: Date.now() - startedAt,
-      exitCode,
-      output: trimOutput(output, maxLogLines),
-      passed: exitCode === 0,
-      timedOut: result.timedOut,
-    });
+      results.push({
+        ...check,
+        durationMs: Date.now() - startedAt,
+        exitCode,
+        failureReason,
+        output: trimOutput(output, maxLogLines),
+        passed: exitCode === 0,
+        timedOut,
+      });
+    } catch (error) {
+      const cause = error as NodeJS.ErrnoException;
+      const commandNotFound = cause.code === "ENOENT";
+      results.push({
+        ...check,
+        durationMs: Date.now() - startedAt,
+        exitCode: commandNotFound ? 127 : 1,
+        failureReason: commandNotFound ? "command-not-found" : "spawn-error",
+        output: trimOutput(
+          error instanceof Error ? error.message : String(error),
+          maxLogLines,
+        ),
+        passed: false,
+        timedOut: false,
+      });
+    }
   }
 
   return results;

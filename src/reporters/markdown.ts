@@ -4,6 +4,13 @@ function escapeCell(value: string): string {
   return value.replaceAll("|", "\\|").replaceAll("\n", " ");
 }
 
+function checkStatus(check: VerificationReport["checks"][number]): string {
+  if (check.passed) return "PASS";
+  if (check.failureReason === "timeout") return "TIMEOUT";
+  if (check.failureReason === "command-not-found") return "COMMAND NOT FOUND";
+  return `FAIL (${check.exitCode})`;
+}
+
 export function renderMarkdown(report: VerificationReport): string {
   const checks =
     report.checks.length === 0
@@ -13,7 +20,7 @@ export function renderMarkdown(report: VerificationReport): string {
           "|---|---|---:|---:|",
           ...report.checks.map(
             (check) =>
-              `| ${escapeCell(check.name)} | \`${escapeCell(`${check.command} ${check.args.join(" ")}`)}\` | ${check.passed ? "PASS" : "FAIL"} | ${check.durationMs}ms |`,
+              `| ${escapeCell(check.name)} | \`${escapeCell(`${check.command} ${check.args.join(" ")}`)}\` | ${checkStatus(check)} | ${check.durationMs}ms |`,
           ),
         ].join("\n");
 

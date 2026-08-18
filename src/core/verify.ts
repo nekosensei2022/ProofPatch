@@ -5,6 +5,7 @@ import {
   assertGitRepository,
   getChangedFiles,
   getUnifiedDiff,
+  resolveDefaultBase,
 } from "../git/diff.js";
 import { analyzeRisks } from "../risks/analyze.js";
 import { runChecks } from "../runner/run-checks.js";
@@ -36,7 +37,7 @@ export async function verifyRepository(
 ): Promise<VerificationReport> {
   await assertGitRepository(cwd);
   const config = await loadConfig(cwd);
-  const base = options.base ?? config.base ?? "HEAD";
+  const base = options.base ?? config.base ?? (await resolveDefaultBase(cwd));
   const allFiles = await getChangedFiles(cwd, base);
   const changedFiles = allFiles.filter(
     (file) =>
